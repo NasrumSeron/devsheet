@@ -1,0 +1,6 @@
+{
+  "name": "DevSheet",
+  "description": "A clean, beginner-friendly quick reference guide for Git, PowerShell, Linux Bash, Python (Pandas, NumPy, Requests), and specialized Scikit-Learn and TensorFlow expansions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

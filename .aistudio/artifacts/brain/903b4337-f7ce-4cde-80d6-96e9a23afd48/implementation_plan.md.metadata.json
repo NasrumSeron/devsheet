@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan for DevSheet, a clean, beginner-friendly interactive developer cheatsheet covering Git, PowerShell, Linux Bash, Python (with Pandas, NumPy, and Requests), and specialized Python ML expansions (Scikit-Learn and TensorFlow), featuring light/dark themes, global search, one-click copy, print/Markdown export, and GitHub Pages hosting setup.",
+  "updatedAt": "2026-12-07T04:45:49.622428710Z",
+  "requestFeedback": true,
+  "userFacing": true
+}
