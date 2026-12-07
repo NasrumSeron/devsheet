@@ -1,22 +1,25 @@
 import { ArrowRight, SearchX } from 'lucide-react';
 import { TopicId } from '../types/cheatsheet';
-import { GroupedSearchResults } from '../utils/search';
+import { GroupedSearchResults, LevelFilter } from '../utils/search';
 import { CommandCard } from './CommandCard';
+import { RecipeCard } from './RecipeCard';
 
 interface SearchResultsViewProps {
   query: string;
   groups: GroupedSearchResults[];
   totalMatches: number;
+  levelFilter: LevelFilter;
   onClearSearch: () => void;
   onSelectSuggestion: (term: string) => void;
   onOpenTopic: (id: TopicId) => void;
+  onShowAllLevels: () => void;
 }
 
 const SUGGESTED_TERMS = [
   'commit',
   'dataframe',
   'chmod',
-  'pipe',
+  'del',
   'train_test_split',
   'keras',
   'requests',
@@ -26,9 +29,11 @@ export function SearchResultsView({
   query,
   groups,
   totalMatches,
+  levelFilter,
   onClearSearch,
   onSelectSuggestion,
   onOpenTopic,
+  onShowAllLevels,
 }: SearchResultsViewProps) {
   return (
     <div className="space-y-8">
@@ -39,6 +44,13 @@ export function SearchResultsView({
             <span className="font-mono tabular-nums">
               {totalMatches} {totalMatches === 1 ? 'match' : 'matches'}
             </span>
+            {levelFilter === 'beginner' && (
+              <>
+                {' '}
+                <span aria-hidden="true">·</span>{' '}
+                <span>Beginner filter active</span>
+              </>
+            )}
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
             Results for “{query}”
@@ -64,8 +76,18 @@ export function SearchResultsView({
             No matching commands found
           </h2>
           <p className="mt-1 max-w-md text-sm text-slate-600 dark:text-slate-400">
-            Try searching by plain-English intent (like “delete”, “csv”, “branch”, or “save model”) or pick a common term below.
+            Try searching by plain-English intent, an alias, or pick a common term below.
           </p>
+
+          {levelFilter === 'beginner' && (
+            <button
+              type="button"
+              onClick={onShowAllLevels}
+              className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300"
+            >
+              Switch filter from Beginner to All
+            </button>
+          )}
 
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {SUGGESTED_TERMS.map((term) => (
@@ -105,13 +127,21 @@ export function SearchResultsView({
               </div>
 
               <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                {matches.map(({ entry, section }) => (
-                  <CommandCard
-                    key={entry.id}
-                    entry={entry}
-                    contextLabel={section.title}
-                  />
-                ))}
+                {matches.map(({ entry, section }) =>
+                  section.kind === 'recipes' ? (
+                    <RecipeCard
+                      key={entry.id}
+                      entry={entry}
+                      contextLabel={`I want to… ${section.title}`}
+                    />
+                  ) : (
+                    <CommandCard
+                      key={entry.id}
+                      entry={entry}
+                      contextLabel={section.title}
+                    />
+                  )
+                )}
               </div>
             </section>
           ))}

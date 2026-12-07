@@ -1,11 +1,14 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PYTHON_EXPANSIONS, countTopicEntries } from '../data';
 import { CheatsheetTopic, TopicId } from '../types/cheatsheet';
+import { LevelFilter, matchesLevelFilter } from '../utils/search';
 import { CommandCard } from './CommandCard';
+import { RecipeCard } from './RecipeCard';
 
 interface TopicViewProps {
   topic: CheatsheetTopic;
   activeSectionFilter: string;
+  levelFilter: LevelFilter;
   onSelectSectionFilter: (sectionId: string) => void;
   onSelectTopic: (id: TopicId) => void;
 }
@@ -13,14 +16,28 @@ interface TopicViewProps {
 export function TopicView({
   topic,
   activeSectionFilter,
+  levelFilter,
   onSelectSectionFilter,
   onSelectTopic,
 }: TopicViewProps) {
-  const totalCommands = countTopicEntries(topic);
+  const filteredSections = topic.sections
+    .map((section) => ({
+      ...section,
+      entries: section.entries.filter((entry) =>
+        matchesLevelFilter(entry, levelFilter)
+      ),
+    }))
+    .filter((section) => section.entries.length > 0);
+
+  const totalVisibleCommands = filteredSections.reduce(
+    (sum, sec) => sum + sec.entries.length,
+    0
+  );
+
   const visibleSections =
     activeSectionFilter === 'all'
-      ? topic.sections
-      : topic.sections.filter((s) => s.id === activeSectionFilter);
+      ? filteredSections
+      : filteredSections.filter((s) => s.id === activeSectionFilter);
 
   return (
     <div className="space-y-10">
@@ -30,7 +47,7 @@ export function TopicView({
             <span>{topic.categoryLabel}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
-              {totalCommands} references
+              {totalVisibleCommands} references
             </span>
           </div>
 
@@ -75,7 +92,7 @@ export function TopicView({
           </div>
         </div>
 
-        {topic.sections.length > 1 && (
+        {filteredSections.length > 1 && (
           <div
             role="tablist"
             aria-label="Filter sections"
@@ -94,8 +111,11 @@ export function TopicView({
             >
               All sections
             </button>
-            {topic.sections.map((section) => {
-              const label = section.libraryName ?? section.title;
+            {filteredSections.map((section) => {
+              const label =
+                section.kind === 'recipes'
+                  ? `I want to… ${section.title}`
+                  : (section.libraryName ?? section.title);
               const selected = activeSectionFilter === section.id;
               return (
                 <button
@@ -119,34 +139,57 @@ export function TopicView({
       </header>
 
       <div className="space-y-12">
-        {visibleSections.map((section, idx) => (
-          <section
-            key={section.id}
-            id={section.id}
-            className="scroll-mt-20 space-y-4"
-          >
-            <div className="border-b border-slate-200 pb-3 dark:border-slate-800">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-                  {String(idx + 1).padStart(2, '0')}. {section.title}
-                </h2>
-                <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500">
-                  {section.entries.length}{' '}
-                  {section.entries.length === 1 ? 'item' : 'items'}
-                </span>
-              </div>
-              <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {section.purpose}
-              </p>
-            </div>
+        {visibleSections.map((section, idx) => {
+          const isRecipes = section.kind === 'recipes';
+          const sectionTitle = isRecipes
+            ? `I want to… ${section.title}`
+            : `${String(idx + 1).padStart(2, '0')}. ${section.title}`;
 
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-              {section.entries.map((entry) => (
-                <CommandCard key={entry.id} entry={entry} />
-              ))}
-            </div>
-          </section>
-        ))}
+          return (
+            <section
+              key={section.id}
+              id={section.id}
+              className="scroll-mt-20 space-y-4"
+            >
+              <div className="border-b border-slate-200 pb-3 dark:border-slate-800">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                    {sectionTitle}
+                  </h2>
+                  <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500">
+                    {section.entries.length}{' '}
+                    {isRecipes
+                      ? section.entries.length === 1
+                        ? 'recipe'
+                        : 'recipes'
+                      : section.entries.length === 1
+                        ? 'item'
+                        : 'items'}
+                  </span>
+                </div>
+                <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  {section.purpose}
+                </p>
+              </div>
+
+              <div
+                className={
+                  isRecipes && section.entries.length === 1
+                    ? 'grid grid-cols-1 gap-4 lg:max-w-3xl'
+                    : 'grid grid-cols-1 gap-4 xl:grid-cols-2'
+                }
+              >
+                {section.entries.map((entry) =>
+                  isRecipes ? (
+                    <RecipeCard key={entry.id} entry={entry} />
+                  ) : (
+                    <CommandCard key={entry.id} entry={entry} />
+                  )
+                )}
+              </div>
+            </section>
+          );
+        })}
       </div>
 
       {topic.id === 'python' && (

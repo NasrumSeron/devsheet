@@ -1,4 +1,10 @@
-import { CheatsheetSection, CheatsheetTopic, CommandEntry } from '../types/cheatsheet';
+import {
+  CheatsheetSection,
+  CheatsheetTopic,
+  CommandEntry,
+} from '../types/cheatsheet';
+
+export type LevelFilter = 'beginner' | 'all';
 
 export interface SearchMatch {
   topic: CheatsheetTopic;
@@ -11,9 +17,18 @@ export interface GroupedSearchResults {
   matches: SearchMatch[];
 }
 
+export function matchesLevelFilter(
+  entry: CommandEntry,
+  levelFilter: LevelFilter
+): boolean {
+  if (levelFilter === 'all') return true;
+  return !entry.level || entry.level === 'beginner';
+}
+
 export function searchCheatsheets(
   topics: CheatsheetTopic[],
-  rawQuery: string
+  rawQuery: string,
+  levelFilter: LevelFilter = 'all'
 ): { groups: GroupedSearchResults[]; totalMatches: number } {
   const query = rawQuery.trim().toLowerCase();
   if (!query) {
@@ -28,6 +43,15 @@ export function searchCheatsheets(
     const matches: SearchMatch[] = [];
     for (const section of topic.sections) {
       for (const entry of section.entries) {
+        if (!matchesLevelFilter(entry, levelFilter)) {
+          continue;
+        }
+
+        const alternativeText = (entry.alternatives ?? []).flatMap((alt) => [
+          alt.command,
+          alt.note ?? '',
+        ]);
+
         const haystack = [
           topic.title,
           topic.shortTitle,
@@ -40,6 +64,7 @@ export function searchCheatsheets(
           entry.example ?? '',
           entry.caution ?? '',
           ...entry.keywords,
+          ...alternativeText,
         ]
           .join(' ')
           .toLowerCase();
