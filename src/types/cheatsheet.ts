@@ -2,9 +2,23 @@ export type TopicId =
   | 'git'
   | 'powershell'
   | 'bash'
+  | 'docker'
+  | 'sql'
   | 'python'
   | 'scikit-learn'
-  | 'tensorflow';
+  | 'tensorflow'
+  | 'matplotlib';
+
+export type PageId = TopicId | 'shell-compare';
+
+export type CommandRisk = 'safe' | 'changes' | 'destructive';
+export type CommandLevel = 'beginner' | 'next';
+export type SectionKind = 'commands' | 'recipes';
+
+export interface CommandAlternative {
+  command: string;
+  note?: string;
+}
 
 export interface CommandEntry {
   id: string;
@@ -14,6 +28,9 @@ export interface CommandEntry {
   example?: string;
   caution?: string;
   keywords: string[];
+  alternatives?: CommandAlternative[];
+  risk?: CommandRisk;
+  level?: CommandLevel;
 }
 
 export interface CheatsheetSection {
@@ -21,6 +38,7 @@ export interface CheatsheetSection {
   title: string;
   libraryName?: string;
   purpose: string;
+  kind?: SectionKind;
   entries: CommandEntry[];
 }
 
@@ -35,4 +53,11 @@ export interface CheatsheetTopic {
   whenToUse: string;
   everydayAnalogy: string;
   sections: CheatsheetSection[];
+}
+
+export interface ShellCompareRow {
+  task: string;
+  powershell: string;
+  bash: string;
+  cmd: string;
 }

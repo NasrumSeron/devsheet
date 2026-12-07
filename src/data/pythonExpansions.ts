@@ -23,6 +23,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
       entries: [
         {
           id: 'sk-train-test',
+          level: 'beginner',
           title: 'Split dataset into training and testing sets',
           command:
             'from sklearn.model_selection import train_test_split\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42, stratify=y\n)',
@@ -32,6 +33,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
         },
         {
           id: 'sk-pipeline',
+          level: 'next',
           title: 'Prevent data leakage with a Pipeline',
           command:
             'from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\nmodel = make_pipeline(StandardScaler(), LogisticRegression())\nmodel.fit(X_train, y_train)',
@@ -43,6 +45,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
         },
         {
           id: 'sk-column-transformer',
+          level: 'next',
           title: 'Handle mixed numeric and text-category columns',
           command:
             'from sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nprep = ColumnTransformer([\n    ("num", StandardScaler(), ["age", "income"]),\n    ("cat", OneHotEncoder(handle_unknown="ignore"), ["region"]),\n])',
@@ -61,6 +64,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
       entries: [
         {
           id: 'sk-random-forest',
+          level: 'beginner',
           title: 'Classification with Random Forest',
           command:
             'from sklearn.ensemble import RandomForestClassifier\n\nclf = RandomForestClassifier(n_estimators=200, random_state=42)\nclf.fit(X_train, y_train)\npreds = clf.predict(X_test)\nprobs = clf.predict_proba(X_test)[:, 1]',
@@ -70,6 +74,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
         },
         {
           id: 'sk-regression',
+          level: 'beginner',
           title: 'Predict a continuous number (Regression)',
           command:
             'from sklearn.ensemble import HistGradientBoostingRegressor\n\nreg = HistGradientBoostingRegressor(random_state=42)\nreg.fit(X_train, y_train)\ny_pred = reg.predict(X_test)',
@@ -80,6 +85,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
         },
         {
           id: 'sk-kmeans',
+          level: 'next',
           title: 'Group unlabeled rows into clusters (K-Means)',
           command:
             'from sklearn.cluster import KMeans\n\nkmeans = KMeans(n_clusters=4, n_init="auto", random_state=42)\nclusters = kmeans.fit_predict(X_scaled)',
@@ -98,6 +104,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
       entries: [
         {
           id: 'sk-metrics-cls',
+          level: 'beginner',
           title: 'Grade a classification model thoroughly',
           command:
             'from sklearn.metrics import classification_report, confusion_matrix\n\nprint(confusion_matrix(y_test, preds))\nprint(classification_report(y_test, preds))',
@@ -107,6 +114,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
         },
         {
           id: 'sk-metrics-reg',
+          level: 'beginner',
           title: 'Grade a regression model (MAE & R²)',
           command:
             'from sklearn.metrics import mean_absolute_error, r2_score\n\nprint("Avg error:", mean_absolute_error(y_test, y_pred))\nprint("R² score:", r2_score(y_test, y_pred))',
@@ -116,6 +124,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
         },
         {
           id: 'sk-cv-grid',
+          level: 'next',
           title: 'Cross-validate & search best hyperparameters',
           command:
             'from sklearn.model_selection import GridSearchCV\n\ngrid = GridSearchCV(\n    RandomForestClassifier(random_state=42),\n    param_grid={"max_depth": [5, 10, None], "n_estimators": [100, 300]},\n    cv=5,\n)\ngrid.fit(X_train, y_train)\nprint(grid.best_params_, grid.best_score_)',
@@ -125,6 +134,7 @@ export const scikitLearnTopic: CheatsheetTopic = {
         },
         {
           id: 'sk-joblib',
+          level: 'next',
           title: 'Save and reload a trained model',
           command:
             'import joblib\n\njoblib.dump(model, "churn_model.joblib")\nloaded_model = joblib.load("churn_model.joblib")',
@@ -160,6 +170,7 @@ export const tensorflowTopic: CheatsheetTopic = {
       entries: [
         {
           id: 'tf-setup-gpu',
+          level: 'beginner',
           title: 'Check TensorFlow version & GPU availability',
           command:
             'import tensorflow as tf\n\nprint("TF version:", tf.__version__)\nprint("GPUs:", tf.config.list_physical_devices("GPU"))',
@@ -169,6 +180,7 @@ export const tensorflowTopic: CheatsheetTopic = {
         },
         {
           id: 'tf-tensors',
+          level: 'beginner',
           title: 'Create tensors & convert from NumPy',
           command:
             'x = tf.constant([[1.0, 2.0], [3.0, 4.0]])\nprint(x.shape, x.dtype)\nback_to_np = x.numpy()',
@@ -187,6 +199,7 @@ export const tensorflowTopic: CheatsheetTopic = {
       entries: [
         {
           id: 'tf-sequential',
+          level: 'beginner',
           title: 'Build a stacked neural network (Sequential)',
           command:
             'from tensorflow import keras\nfrom tensorflow.keras import layers\n\nmodel = keras.Sequential([\n    layers.Input(shape=(16,)),\n    layers.Dense(64, activation="relu"),\n    layers.Dropout(0.2),\n    layers.Dense(1, activation="sigmoid"),\n])\nmodel.summary()',
@@ -196,6 +209,7 @@ export const tensorflowTopic: CheatsheetTopic = {
         },
         {
           id: 'tf-cnn',
+          level: 'next',
           title: 'Image classifier blocks (Conv2D + Pooling)',
           command:
             'img_model = keras.Sequential([\n    layers.Input(shape=(128, 128, 3)),\n    layers.Rescaling(1.0 / 255),\n    layers.Conv2D(32, kernel_size=3, activation="relu"),\n    layers.MaxPooling2D(),\n    layers.GlobalAveragePooling2D(),\n    layers.Dense(5, activation="softmax"),\n])',
@@ -205,6 +219,7 @@ export const tensorflowTopic: CheatsheetTopic = {
         },
         {
           id: 'tf-compile',
+          level: 'beginner',
           title: 'Compile with optimizer, loss & metrics',
           command:
             'model.compile(\n    optimizer=keras.optimizers.Adam(learning_rate=1e-3),\n    loss="binary_crossentropy",\n    metrics=["accuracy"],\n)',
@@ -223,6 +238,7 @@ export const tensorflowTopic: CheatsheetTopic = {
       entries: [
         {
           id: 'tf-fit-callbacks',
+          level: 'next',
           title: 'Train with EarlyStopping to prevent overfitting',
           command:
             'early_stop = keras.callbacks.EarlyStopping(\n    monitor="val_loss", patience=5, restore_best_weights=True\n)\n\nhistory = model.fit(\n    X_train, y_train,\n    validation_split=0.2,\n    epochs=50,\n    batch_size=32,\n    callbacks=[early_stop],\n)',
@@ -232,6 +248,7 @@ export const tensorflowTopic: CheatsheetTopic = {
         },
         {
           id: 'tf-data-pipeline',
+          level: 'next',
           title: 'Stream & batch data efficiently with tf.data',
           command:
             'ds = tf.data.Dataset.from_tensor_slices((X_train, y_train))\nds = ds.shuffle(1000).batch(32).prefetch(tf.data.AUTOTUNE)',
@@ -241,6 +258,7 @@ export const tensorflowTopic: CheatsheetTopic = {
         },
         {
           id: 'tf-eval-predict',
+          level: 'beginner',
           title: 'Evaluate on test data & run predictions',
           command:
             'loss, acc = model.evaluate(X_test, y_test, verbose=0)\nprint(f"Test accuracy: {acc:.2%}")\n\nprobs = model.predict(X_new)',
@@ -250,6 +268,7 @@ export const tensorflowTopic: CheatsheetTopic = {
         },
         {
           id: 'tf-save-load',
+          level: 'next',
           title: 'Save and reload a Keras model (.keras)',
           command:
             'model.save("image_classifier.keras")\nreloaded = keras.models.load_model("image_classifier.keras")',

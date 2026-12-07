@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   BookOpen,
   Code2,
   CornerDownRight,
@@ -7,17 +8,19 @@ import {
   Terminal,
   TerminalSquare,
   X,
+  Container,
+  Database,
 } from 'lucide-react';
-import {
-  CORE_TOPICS,
-  PYTHON_EXPANSIONS,
-  countTopicEntries,
-} from '../data';
-import { CheatsheetTopic, TopicId } from '../types/cheatsheet';
+import { CORE_TOPICS, PYTHON_EXPANSIONS } from '../data';
+import { SHELL_COMPARE_ROWS } from '../data/shellCompare';
+import { CheatsheetTopic, PageId, TopicId } from '../types/cheatsheet';
+import { LevelFilter, matchesLevelFilter } from '../utils/search';
 
 interface SidebarProps {
-  activeTopic: CheatsheetTopic;
-  onSelectTopic: (id: TopicId) => void;
+  activePageId: PageId;
+  activeTopic?: CheatsheetTopic;
+  levelFilter: LevelFilter;
+  onSelectPage: (id: PageId) => void;
   onJumpToSection: (sectionId: string) => void;
   onOpenHostModal: () => void;
   isMobileOpen: boolean;
@@ -36,26 +39,53 @@ function TopicIcon({ id }: { id: TopicId }) {
       return <Terminal className={cls} aria-hidden="true" />;
     case 'python':
       return <Code2 className={cls} aria-hidden="true" />;
+    case 'docker':
+      return <Container className={cls} aria-hidden="true" />;
+    case 'sql':
+      return <Database className={cls} aria-hidden="true" />;
     default:
-      return <CornerDownRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
+      return (
+        <CornerDownRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      );
   }
 }
 
+function countVisibleEntries(
+  topic: CheatsheetTopic,
+  levelFilter: LevelFilter
+): number {
+  return topic.sections.reduce(
+    (sum, sec) =>
+      sum +
+      sec.entries.filter((entry) => matchesLevelFilter(entry, levelFilter))
+        .length,
+    0
+  );
+}
+
 export function Sidebar({
+  activePageId,
   activeTopic,
-  onSelectTopic,
+  levelFilter,
+  onSelectPage,
   onJumpToSection,
   onOpenHostModal,
   isMobileOpen,
   onCloseMobile,
   isSearching,
 }: SidebarProps) {
+  const visibleSections = activeTopic
+    ? activeTopic.sections.filter((sec) =>
+        sec.entries.some((entry) => matchesLevelFilter(entry, levelFilter))
+      )
+    : [];
+
   const navContent = (
     <div className="flex h-full flex-col bg-slate-50/80 dark:bg-slate-900/90">
       <div className="flex h-14 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
         <button
           type="button"
-          onClick={() => onSelectTopic('git')}
+          onClick={() => onSelectPage('git')}
           className="flex items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <BookOpen
@@ -87,15 +117,15 @@ export function Sidebar({
 
         <ul className="space-y-1">
           {CORE_TOPICS.map((topic) => {
-            const isActive = !isSearching && activeTopic.id === topic.id;
-            const entryCount = countTopicEntries(topic);
+            const isActive = !isSearching && activePageId === topic.id;
+            const entryCount = countVisibleEntries(topic, levelFilter);
             const isPython = topic.id === 'python';
 
             return (
               <li key={topic.id}>
                 <button
                   type="button"
-                  onClick={() => onSelectTopic(topic.id)}
+                  onClick={() => onSelectPage(topic.id)}
                   className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                     isActive
                       ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
@@ -119,12 +149,12 @@ export function Sidebar({
                     <ul className="space-y-1">
                       {PYTHON_EXPANSIONS.map((exp) => {
                         const isExpActive =
-                          !isSearching && activeTopic.id === exp.id;
+                          !isSearching && activePageId === exp.id;
                         return (
                           <li key={exp.id}>
                             <button
                               type="button"
-                              onClick={() => onSelectTopic(exp.id)}
+                              onClick={() => onSelectPage(exp.id)}
                               className={`flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                                 isExpActive
                                   ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
@@ -136,7 +166,7 @@ export function Sidebar({
                                 <span>{exp.shortTitle}</span>
                               </span>
                               <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500">
-                                {countTopicEntries(exp)}
+                                {countVisibleEntries(exp, levelFilter)}
                               </span>
                             </button>
                           </li>
@@ -150,20 +180,45 @@ export function Sidebar({
           })}
         </ul>
 
-        {!isSearching && (
-          <div className="mt-7 border-t border-slate-200 pt-5 dark:border-slate-800">
+        <div className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
+          <p className="px-2.5 pb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Quick Compare
+          </p>
+          <button
+            type="button"
+            onClick={() => onSelectPage('shell-compare')}
+            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+              !isSearching && activePageId === 'shell-compare'
+                ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                : 'text-slate-700 hover:bg-slate-200/60 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <ArrowLeftRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">PowerShell ↔ Bash ↔ CMD</span>
+            </span>
+            <span className="font-mono text-xs tabular-nums text-slate-400 dark:text-slate-500">
+              {SHELL_COMPARE_ROWS.length}
+            </span>
+          </button>
+        </div>
+
+        {!isSearching && activeTopic && visibleSections.length > 0 && (
+          <div className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
             <p className="px-2.5 pb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
               On This Page
             </p>
             <ul className="space-y-0.5">
-              {activeTopic.sections.map((section) => (
+              {visibleSections.map((section) => (
                 <li key={section.id}>
                   <button
                     type="button"
                     onClick={() => onJumpToSection(section.id)}
                     className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[13px] text-slate-600 transition-colors duration-150 hover:bg-slate-200/60 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-slate-100"
                   >
-                    {section.title}
+                    {section.kind === 'recipes'
+                      ? `I want to… ${section.title}`
+                      : section.title}
                   </button>
                 </li>
               ))}
@@ -179,7 +234,10 @@ export function Sidebar({
           className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors duration-150 hover:border-slate-300 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white"
         >
           <span className="flex items-center gap-2 whitespace-nowrap">
-            <Globe className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+            <Globe
+              className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400"
+              aria-hidden="true"
+            />
             <span>Host on GitHub Pages</span>
           </span>
           <span className="text-slate-400 dark:text-slate-500">Guide</span>

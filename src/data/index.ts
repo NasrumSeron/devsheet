@@ -1,5 +1,8 @@
 import { CheatsheetTopic, TopicId } from '../types/cheatsheet';
 import { bashTopic } from './bash';
+import { dockerTopic } from './docker';
+import { matplotlibTopic } from './matplotlib';
+import { sqlTopic } from './sql';
 import { gitTopic } from './git';
 import { powershellTopic } from './powershell';
 import { pythonTopic } from './python';
@@ -9,9 +12,12 @@ export const TOPICS: CheatsheetTopic[] = [
   gitTopic,
   powershellTopic,
   bashTopic,
+  dockerTopic,
+  sqlTopic,
   pythonTopic,
   scikitLearnTopic,
   tensorflowTopic,
+  matplotlibTopic,
 ];
 
 export const CORE_TOPICS = TOPICS.filter((t) => t.group === 'core');

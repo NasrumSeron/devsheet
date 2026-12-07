@@ -1,4 +1,4 @@
-import { CheatsheetTopic } from '../types/cheatsheet';
+import { CheatsheetTopic, ShellCompareRow } from '../types/cheatsheet';
 
 function getFenceLang(topicId: string): string {
   switch (topicId) {
@@ -31,7 +31,9 @@ export function topicToMarkdown(topic: CheatsheetTopic): string {
   lines.push('');
 
   for (const section of topic.sections) {
-    lines.push(`## ${section.title}`);
+    const heading =
+      section.kind === 'recipes' ? `I want to… ${section.title}` : section.title;
+    lines.push(`## ${heading}`);
     lines.push('');
     lines.push(section.purpose);
     lines.push('');
@@ -43,6 +45,14 @@ export function topicToMarkdown(topic: CheatsheetTopic): string {
       lines.push(entry.command);
       lines.push('```');
       lines.push('');
+      if (entry.alternatives && entry.alternatives.length > 0) {
+        lines.push('**You can also use:**');
+        for (const alt of entry.alternatives) {
+          const noteSuffix = alt.note ? ` — ${alt.note}` : '';
+          lines.push(`- \`${alt.command}\`${noteSuffix}`);
+        }
+        lines.push('');
+      }
       lines.push(entry.explanation);
       if (entry.example) {
         lines.push('');
@@ -57,6 +67,23 @@ export function topicToMarkdown(topic: CheatsheetTopic): string {
   }
 
   return lines.join('\n').trim() + '\n';
+}
+
+export function shellCompareToMarkdown(rows: ShellCompareRow[]): string {
+  const lines: string[] = [
+    '# PowerShell ↔ Bash ↔ CMD Comparison',
+    '',
+    '| Task | PowerShell | Bash | CMD |',
+    '| :--- | :--- | :--- | :--- |',
+  ];
+
+  for (const row of rows) {
+    lines.push(
+      `| ${row.task} | \`${row.powershell}\` | \`${row.bash}\` | \`${row.cmd}\` |`
+    );
+  }
+
+  return lines.join('\n') + '\n';
 }
 
 export function allTopicsToMarkdown(topics: CheatsheetTopic[]): string {
